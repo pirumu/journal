@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modular Arithmetic — The Foundation of Cryptography — pirumu::blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script src="../app.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <a href="../index.html" class="site-logo">
+          <span class="logo-mark">{</span> pirumu::blog <span class="logo-mark">}</span>
+        </a>
+        <div class="header-controls">
+          <button class="ctrl-btn" id="lang-toggle" aria-label="Toggle language">EN</button>
+          <button class="ctrl-btn" id="theme-toggle" aria-label="Toggle theme">light</button>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="../index.html" class="nav-link"><span class="lang-vi">trang chủ</span><span class="lang-en">home</span></a>
+        <a href="../about.html" class="nav-link"><span class="lang-vi">giới thiệu</span><span class="lang-en">about</span></a>
+        <a href="../tags.html" class="nav-link"><span class="lang-vi">chủ đề</span><span class="lang-en">tags</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="../index.html" class="back-link">&lt;- </a>
+
+    <article>
+      <header class="post-header">
+        <h1>
+          <span class="lang-vi">Số học modular — Nền tảng của Cryptography</span>
+          <span class="lang-en">Modular Arithmetic — The Foundation of Cryptography</span>
+        </h1>
+        <div class="post-meta">
+          <time datetime="2026-03-15">2026-03-15</time>
+          <span class="separator">│</span>
+          <span class="tag tag-math">{math}</span>
+        </div>
+      </header>
+
+      <div class="post-content">
+        <div class="lang-vi">
+<p>Số học modular là nền tảng toán học cho hầu hết các hệ mật mã.</p>
+</div>
+<div class="lang-en">
+<p>Modular arithmetic is the mathematical foundation for most cryptographic systems.</p>
+</div>
+<h2>// Congruence</h2>
+<p><div class="math-block">$$a \equiv b \pmod{n} \iff n \mid (a - b)$$</div></p>
+<h2>// Modular Inverse</h2>
+<p><div class="math-block">$$a \cdot a^{-1} \equiv 1 \pmod{n}$$</div></p>
+<div class="lang-vi">
+<p>Tồn tại khi $\gcd(a, n) = 1$. Tìm bằng <strong>Extended Euclidean Algorithm</strong>:</p>
+</div>
+<div class="lang-en">
+<p>Exists when $\gcd(a, n) = 1$. Found via the <strong>Extended Euclidean Algorithm</strong>:</p>
+</div>
+<pre><code class="language-rust">fn extended_gcd(a: i64, b: i64) -&gt; (i64, i64, i64) {
+    if a == 0 {
+        return (b, 0, 1);
+    }
+    let (gcd, x1, y1) = extended_gcd(b % a, a);
+    (gcd, y1 - (b / a) * x1, x1)
+}
+
+fn mod_inverse(a: i64, m: i64) -&gt; Option&lt;i64&gt; {
+    let (gcd, x, _) = extended_gcd(a, m);
+    if gcd != 1 { None }
+    else { Some(((x % m) + m) % m) }
+}
+</code><span class="code-label">rust</span></pre>
+<h2>// Fermat's Little Theorem</h2>
+<p><div class="math-block">$$a^{p-1} \equiv 1 \pmod{p}$$</div></p>
+<div class="lang-vi">
+<p>Hệ quả: $a^{-1} \equiv a^{p-2} \pmod{p}$</p>
+</div>
+<div class="lang-en">
+<p>Corollary: $a^{-1} \equiv a^{p-2} \pmod{p}$</p>
+</div>
+<h2>// Euler's Theorem</h2>
+<p><div class="math-block">$$a^{\varphi(n)} \equiv 1 \pmod{n}, \quad \gcd(a, n) = 1$$</div></p>
+<p><div class="math-block">$$\varphi(n) = n \prod_{p \mid n} \left(1 - \frac{1}{p}\right)$$</div></p>
+<h2>// Binary Exponentiation</h2>
+<div class="lang-vi">
+<p>Tính $a^n \bmod m$ trong $O(\log n)$:</p>
+</div>
+<div class="lang-en">
+<p>Computes $a^n \bmod m$ in $O(\log n)$:</p>
+</div>
+<pre><code class="language-rust">fn mod_pow(mut base: u64, mut exp: u64, modulus: u64) -&gt; u64 {
+    let mut result = 1u64;
+    base %= modulus;
+    while exp &gt; 0 {
+        if exp % 2 == 1 {
+            result = result * base % modulus;
+        }
+        exp /= 2;
+        base = base * base % modulus;
+    }
+    result
+}
+</code><span class="code-label">rust</span></pre>
+<h2>// RSA</h2>
+<p><div class="math-block">$$\text{Encrypt: } c = m^e \bmod n \quad | \quad \text{Decrypt: } m = c^d \bmod n$$</div></p>
+<pre><code class="language-rust">let (p, q) = (61u64, 53u64);
+let n = p * q;                    // 3233
+let phi = (p - 1) * (q - 1);     // 3120
+let e = 17u64;
+let d = mod_inverse(e as i64, phi as i64).unwrap() as u64;
+
+let msg = 42u64;
+let cipher = mod_pow(msg, e, n);
+let plain  = mod_pow(cipher, d, n);
+assert_eq!(msg, plain); // 42 == 42
+</code><span class="code-label">rust</span></pre>
+      </div>
+    </article>
+
+    <section class="comments-section">
+      <h2 class="comments-title">
+        <span class="comment lang-vi">// bình luận (đăng nhập GitHub)</span>
+        <span class="comment lang-en">// comments (login with GitHub)</span>
+      </h2>
+      <script src="https://giscus.app/client.js"
+              data-repo="OWNER/pirumu-blog" data-repo-id="" data-category="Comments" data-category-id=""
+              data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0"
+              data-input-position="top" data-theme="dark_dimmed" data-lang="vi" data-loading="lazy"
+              crossorigin="anonymous" async></script>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 pirumu::blog <span class="lang-vi">— Viết bằng HTML thuần, deploy trên GitHub Pages</span><span class="lang-en">— Pure HTML, deployed on GitHub Pages</span></span>
+        <span class="footer-rust-badge">
+          <svg viewBox="0 0 106 106" aria-hidden="true"><path d="M53 0C23.7 0 0 23.7 0 53s23.7 53 53 53 53-23.7 53-53S82.3 0 53 0zm0 10.6c23.4 0 42.4 19 42.4 42.4S76.4 95.4 53 95.4 10.6 76.4 10.6 53 29.6 10.6 53 10.6zM42.8 31.8v42.4h8.5V56.9h7.4c7.9 0 14.3-6.4 14.3-14.3V46c0-7.9-6.4-14.3-14.3-14.3H42.8zm8.5 8.5h7.4c3.2 0 5.8 2.6 5.8 5.8v-1.8c0 3.2-2.6 5.8-5.8 5.8h-7.4v-9.8z"/></svg>
+          <span class="lang-vi">Viết bởi một Rustacean</span><span class="lang-en">Built by a Rustacean</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

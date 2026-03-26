@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Implementing Zero-Knowledge Proofs in Rust — pirumu::blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script src="../app.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <a href="../index.html" class="site-logo">
+          <span class="logo-mark">{</span> pirumu::blog <span class="logo-mark">}</span>
+        </a>
+        <div class="header-controls">
+          <button class="ctrl-btn" id="lang-toggle" aria-label="Toggle language">EN</button>
+          <button class="ctrl-btn" id="theme-toggle" aria-label="Toggle theme">light</button>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="../index.html" class="nav-link"><span class="lang-vi">trang chủ</span><span class="lang-en">home</span></a>
+        <a href="../about.html" class="nav-link"><span class="lang-vi">giới thiệu</span><span class="lang-en">about</span></a>
+        <a href="../tags.html" class="nav-link"><span class="lang-vi">chủ đề</span><span class="lang-en">tags</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="../index.html" class="back-link">&lt;- </a>
+
+    <article>
+      <header class="post-header">
+        <h1>
+          <span class="lang-vi">Implement Zero-Knowledge Proofs bằng Rust</span>
+          <span class="lang-en">Implementing Zero-Knowledge Proofs in Rust</span>
+        </h1>
+        <div class="post-meta">
+          <time datetime="2026-03-20">2026-03-20</time>
+          <span class="separator">│</span>
+          <span class="tag tag-rust">{rust}</span>
+          <span class="tag tag-crypto">{crypto}</span>
+        </div>
+      </header>
+
+      <div class="post-content">
+        <div class="lang-vi">
+<p>Zero-Knowledge Proofs (ZKP) cho phép chứng minh rằng mình biết một thông tin mà không tiết lộ chính thông tin đó.</p>
+</div>
+<div class="lang-en">
+<p>Zero-Knowledge Proofs (ZKP) allow proving knowledge of information without revealing the information itself.</p>
+</div>
+<h2>// What is a ZKP?</h2>
+<ul>
+<li><strong>Completeness</strong> — honest prover always convinces verifier</li>
+<li><strong>Soundness</strong> — cheating prover cannot convince verifier</li>
+<li><strong>Zero-knowledge</strong> — verifier learns nothing beyond validity</li>
+</ul>
+<div class="lang-vi">
+<p>Hình thức: cho relation $R$, prover chứng minh $\exists w: (x, w) \in R$ mà không tiết lộ $w$.</p>
+</div>
+<div class="lang-en">
+<p>Formally: given relation $R$, the prover demonstrates $\exists w: (x, w) \in R$ without revealing $w$.</p>
+</div>
+<h2>// Schnorr Protocol</h2>
+<div class="lang-vi">
+<p>Chứng minh biết $x$ sao cho $h = g^x \bmod p$:</p>
+</div>
+<div class="lang-en">
+<p>Proves knowledge of $x$ such that $h = g^x \bmod p$:</p>
+</div>
+<ol>
+<li><strong>Commit:</strong> Prover: $v \xleftarrow{R} \mathbb{Z}_q$, send $r = g^v \bmod p$</li>
+<li><strong>Challenge:</strong> Verifier: $c \xleftarrow{R} \mathbb{Z}_q$</li>
+<li><strong>Response:</strong> Prover: $s = v - cx \bmod q$</li>
+<li><strong>Verify:</strong> $g^s \cdot h^c \equiv r \pmod{p}$</li>
+</ol>
+<p><div class="math-block">$$\text{Verify: } g^s \cdot h^c = g^{v-cx} \cdot g^{cx} = g^v = r \quad \checkmark$$</div></p>
+<pre><code class="language-rust">use rand::Rng;
+use num_bigint::BigUint;
+
+struct SchnorrProof {
+    commitment: BigUint,
+    response: BigUint,
+}
+
+struct SchnorrParams {
+    p: BigUint, q: BigUint, g: BigUint,
+}
+
+impl SchnorrParams {
+    fn prove(&amp;self, x: &amp;BigUint, challenge: &amp;BigUint) -&gt; SchnorrProof {
+        let mut rng = rand::thread_rng();
+        let v = rng.gen_biguint_below(&amp;self.q);
+        let commitment = self.g.modpow(&amp;v, &amp;self.p);
+        let response = (&amp;v + &amp;self.q - (challenge * x) % &amp;self.q) % &amp;self.q;
+        SchnorrProof { commitment, response }
+    }
+
+    fn verify(&amp;self, h: &amp;BigUint, proof: &amp;SchnorrProof, c: &amp;BigUint) -&gt; bool {
+        let lhs = (self.g.modpow(&amp;proof.response, &amp;self.p)
+            * h.modpow(c, &amp;self.p)) % &amp;self.p;
+        lhs == proof.commitment
+    }
+}
+</code><span class="code-label">rust</span></pre>
+<h2>// Fiat-Shamir Heuristic</h2>
+<div class="lang-vi">
+<p>Biến interactive proof thành non-interactive bằng hash:</p>
+</div>
+<div class="lang-en">
+<p>Transforms interactive proof into non-interactive via hash:</p>
+</div>
+<p><div class="math-block">$$c = H(g \| h \| r)$$</div></p>
+<pre><code class="language-rust">use sha2::{Sha256, Digest};
+
+fn fiat_shamir_challenge(
+    g: &amp;BigUint, h: &amp;BigUint, commitment: &amp;BigUint,
+) -&gt; BigUint {
+    let mut hasher = Sha256::new();
+    hasher.update(g.to_bytes_be());
+    hasher.update(h.to_bytes_be());
+    hasher.update(commitment.to_bytes_be());
+    BigUint::from_bytes_be(&amp;hasher.finalize())
+}
+</code><span class="code-label">rust</span></pre>
+<h2>// Soundness</h2>
+<p><div class="math-block">$$\Pr[\text{cheat}] \leq \frac{1}{q^k}$$</div></p>
+<h2>// Applications</h2>
+<ul>
+<li><strong>zk-SNARKs</strong> — Zcash, Ethereum</li>
+<li><strong>zk-STARKs</strong> — Transparent, no trusted setup</li>
+<li><strong>zk-Rollups</strong> — zkSync, StarkNet, Polygon zkEVM</li>
+<li><strong>Privacy</strong> — Selective disclosure, anonymous credentials</li>
+</ul>
+      </div>
+    </article>
+
+    <section class="comments-section">
+      <h2 class="comments-title">
+        <span class="comment lang-vi">// bình luận (đăng nhập GitHub)</span>
+        <span class="comment lang-en">// comments (login with GitHub)</span>
+      </h2>
+      <script src="https://giscus.app/client.js"
+              data-repo="OWNER/pirumu-blog" data-repo-id="" data-category="Comments" data-category-id=""
+              data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0"
+              data-input-position="top" data-theme="dark_dimmed" data-lang="vi" data-loading="lazy"
+              crossorigin="anonymous" async></script>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 pirumu::blog <span class="lang-vi">— Viết bằng HTML thuần, deploy trên GitHub Pages</span><span class="lang-en">— Pure HTML, deployed on GitHub Pages</span></span>
+        <span class="footer-rust-badge">
+          <svg viewBox="0 0 106 106" aria-hidden="true"><path d="M53 0C23.7 0 0 23.7 0 53s23.7 53 53 53 53-23.7 53-53S82.3 0 53 0zm0 10.6c23.4 0 42.4 19 42.4 42.4S76.4 95.4 53 95.4 10.6 76.4 10.6 53 29.6 10.6 53 10.6zM42.8 31.8v42.4h8.5V56.9h7.4c7.9 0 14.3-6.4 14.3-14.3V46c0-7.9-6.4-14.3-14.3-14.3H42.8zm8.5 8.5h7.4c3.2 0 5.8 2.6 5.8 5.8v-1.8c0 3.2-2.6 5.8-5.8 5.8h-7.4v-9.8z"/></svg>
+          <span class="lang-vi">Viết bởi một Rustacean</span><span class="lang-en">Built by a Rustacean</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

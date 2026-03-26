@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ownership & Borrowing in Rust — A Deep Dive — pirumu::blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script src="../app.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <a href="../index.html" class="site-logo">
+          <span class="logo-mark">{</span> pirumu::blog <span class="logo-mark">}</span>
+        </a>
+        <div class="header-controls">
+          <button class="ctrl-btn" id="lang-toggle" aria-label="Toggle language">EN</button>
+          <button class="ctrl-btn" id="theme-toggle" aria-label="Toggle theme">light</button>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="../index.html" class="nav-link"><span class="lang-vi">trang chủ</span><span class="lang-en">home</span></a>
+        <a href="../about.html" class="nav-link"><span class="lang-vi">giới thiệu</span><span class="lang-en">about</span></a>
+        <a href="../tags.html" class="nav-link"><span class="lang-vi">chủ đề</span><span class="lang-en">tags</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="../index.html" class="back-link">&lt;- </a>
+
+    <article>
+      <header class="post-header">
+        <h1>
+          <span class="lang-vi">Ownership & Borrowing trong Rust — Hiểu sâu từ gốc</span>
+          <span class="lang-en">Ownership & Borrowing in Rust — A Deep Dive</span>
+        </h1>
+        <div class="post-meta">
+          <time datetime="2026-03-27">2026-03-27</time>
+          <span class="separator">│</span>
+          <span class="tag tag-rust">{rust}</span>
+        </div>
+      </header>
+
+      <div class="post-content">
+        <div class="lang-vi">
+<p>Rust nổi tiếng với hệ thống <strong>ownership</strong> — cơ chế quản lý bộ nhớ tại compile-time mà không cần garbage collector.</p>
+</div>
+<div class="lang-en">
+<p>Rust is famous for its <strong>ownership</strong> system — compile-time memory management without a garbage collector.</p>
+</div>
+<h2 class="lang-vi">// Ba quy tắc của Ownership</h2>
+<h2 class="lang-en">// Three Rules of Ownership</h2>
+<div class="lang-vi">
+<ol>
+<li>Mỗi giá trị có đúng <strong>một owner</strong></li>
+<li>Tại một thời điểm chỉ có <strong>một owner duy nhất</strong></li>
+<li>Khi owner ra khỏi scope, giá trị bị <strong>drop</strong></li>
+</ol>
+</div>
+<div class="lang-en">
+<ol>
+<li>Each value has exactly <strong>one owner</strong></li>
+<li>There can only be <strong>one owner at a time</strong></li>
+<li>When the owner goes out of scope, the value is <strong>dropped</strong></li>
+</ol>
+</div>
+<h2>// Move Semantics</h2>
+<pre><code class="language-rust">let s1 = String::from(&quot;hello&quot;);
+let s2 = s1; // s1 is moved to s2
+
+// println!(&quot;{}&quot;, s1); // ERROR: s1 no longer valid
+println!(&quot;{}&quot;, s2); // OK
+</code><span class="code-label">rust</span></pre>
+<div class="lang-vi">
+<p>Rust <strong>invalidate</strong> biến gốc sau khi move, ngăn chặn hoàn toàn double-free bugs.</p>
+</div>
+<div class="lang-en">
+<p>Rust <strong>invalidates</strong> the original variable after a move, completely preventing double-free bugs.</p>
+</div>
+<h2>// Borrowing</h2>
+<pre><code class="language-rust">fn calculate_length(s: &amp;String) -&gt; usize {
+    s.len()
+}
+
+fn main() {
+    let s1 = String::from(&quot;hello&quot;);
+    let len = calculate_length(&amp;s1);
+    println!(&quot;Length of '{}' is {}&quot;, s1, len);
+}
+</code><span class="code-label">rust</span></pre>
+<h2>// Mutable References</h2>
+<div class="lang-vi">
+<p>Rust cho phép <strong>tối đa một mutable reference</strong> tại một thời điểm:</p>
+</div>
+<div class="lang-en">
+<p>Rust allows <strong>at most one mutable reference</strong> at a time:</p>
+</div>
+<pre><code class="language-rust">let mut s = String::from(&quot;hello&quot;);
+
+let r1 = &amp;mut s;
+// let r2 = &amp;mut s; // ERROR: cannot borrow `s` as mutable more than once
+
+r1.push_str(&quot;, world&quot;);
+println!(&quot;{}&quot;, r1);
+</code><span class="code-label">rust</span></pre>
+<h2>// Lifetimes</h2>
+<pre><code class="language-rust">fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {
+    if x.len() &gt; y.len() { x } else { y }
+}
+</code><span class="code-label">rust</span></pre>
+<div class="lang-vi">
+<p>Lifetime annotation <code>'a</code> nói với compiler: "output reference sống ít nhất bằng thời gian ngắn nhất của hai input references".</p>
+</div>
+<div class="lang-en">
+<p>The lifetime annotation <code>'a</code> tells the compiler: "the output reference lives at least as long as the shorter of the two input references".</p>
+</div>
+<blockquote>
+<p>"Ownership is Rust's most unique feature, and it enables Rust to make memory safety guarantees without needing a garbage collector." — The Rust Book</p>
+</blockquote>
+      </div>
+    </article>
+
+    <section class="comments-section">
+      <h2 class="comments-title">
+        <span class="comment lang-vi">// bình luận (đăng nhập GitHub)</span>
+        <span class="comment lang-en">// comments (login with GitHub)</span>
+      </h2>
+      <script src="https://giscus.app/client.js"
+              data-repo="OWNER/pirumu-blog" data-repo-id="" data-category="Comments" data-category-id=""
+              data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0"
+              data-input-position="top" data-theme="dark_dimmed" data-lang="vi" data-loading="lazy"
+              crossorigin="anonymous" async></script>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 pirumu::blog <span class="lang-vi">— Viết bằng HTML thuần, deploy trên GitHub Pages</span><span class="lang-en">— Pure HTML, deployed on GitHub Pages</span></span>
+        <span class="footer-rust-badge">
+          <svg viewBox="0 0 106 106" aria-hidden="true"><path d="M53 0C23.7 0 0 23.7 0 53s23.7 53 53 53 53-23.7 53-53S82.3 0 53 0zm0 10.6c23.4 0 42.4 19 42.4 42.4S76.4 95.4 53 95.4 10.6 76.4 10.6 53 29.6 10.6 53 10.6zM42.8 31.8v42.4h8.5V56.9h7.4c7.9 0 14.3-6.4 14.3-14.3V46c0-7.9-6.4-14.3-14.3-14.3H42.8zm8.5 8.5h7.4c3.2 0 5.8 2.6 5.8 5.8v-1.8c0 3.2-2.6 5.8-5.8 5.8h-7.4v-9.8z"/></svg>
+          <span class="lang-vi">Viết bởi một Rustacean</span><span class="lang-en">Built by a Rustacean</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elliptic Curve Cryptography — From Math to Practice — pirumu::blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script src="../app.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <a href="../index.html" class="site-logo">
+          <span class="logo-mark">{</span> pirumu::blog <span class="logo-mark">}</span>
+        </a>
+        <div class="header-controls">
+          <button class="ctrl-btn" id="lang-toggle" aria-label="Toggle language">EN</button>
+          <button class="ctrl-btn" id="theme-toggle" aria-label="Toggle theme">light</button>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="../index.html" class="nav-link"><span class="lang-vi">trang chủ</span><span class="lang-en">home</span></a>
+        <a href="../about.html" class="nav-link"><span class="lang-vi">giới thiệu</span><span class="lang-en">about</span></a>
+        <a href="../tags.html" class="nav-link"><span class="lang-vi">chủ đề</span><span class="lang-en">tags</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="../index.html" class="back-link">&lt;- </a>
+
+    <article>
+      <header class="post-header">
+        <h1>
+          <span class="lang-vi">Elliptic Curve Cryptography — Từ toán học đến ứng dụng</span>
+          <span class="lang-en">Elliptic Curve Cryptography — From Math to Practice</span>
+        </h1>
+        <div class="post-meta">
+          <time datetime="2026-03-25">2026-03-25</time>
+          <span class="separator">│</span>
+          <span class="tag tag-math">{math}</span>
+          <span class="tag tag-crypto">{crypto}</span>
+        </div>
+      </header>
+
+      <div class="post-content">
+        <div class="lang-vi">
+<p>Elliptic Curve Cryptography (ECC) là nền tảng của nhiều hệ mật mã hiện đại, từ Bitcoin đến TLS.</p>
+</div>
+<div class="lang-en">
+<p>Elliptic Curve Cryptography (ECC) underpins many modern cryptographic systems, from Bitcoin to TLS.</p>
+</div>
+<h2>// Defining Elliptic Curves</h2>
+<div class="lang-vi">
+<p>Một đường cong elliptic trên trường thực có dạng <strong>Weierstrass</strong>:</p>
+</div>
+<div class="lang-en">
+<p>An elliptic curve over the reals takes the <strong>Weierstrass</strong> form:</p>
+</div>
+<p><div class="math-block">$$y^2 = x^3 + ax + b$$</div></p>
+<div class="lang-vi">
+<p>Với điều kiện discriminant khác 0:</p>
+</div>
+<div class="lang-en">
+<p>With non-zero discriminant:</p>
+</div>
+<p><div class="math-block">$$\Delta = -16(4a^3 + 27b^2) \neq 0$$</div></p>
+<h2>// Point Addition</h2>
+<div class="lang-vi">
+<p>Cho $P \neq Q$ trên đường cong, công thức cộng điểm:</p>
+</div>
+<div class="lang-en">
+<p>Given $P \neq Q$ on the curve, the addition formula:</p>
+</div>
+<p><div class="math-block">$$\lambda = \frac{y_Q - y_P}{x_Q - x_P}, \quad x_R = \lambda^2 - x_P - x_Q, \quad y_R = \lambda(x_P - x_R) - y_P$$</div></p>
+<p>Point doubling ($P = Q$):</p>
+<p><div class="math-block">$$\lambda = \frac{3x_P^2 + a}{2y_P}$$</div></p>
+<h2>// Curves over Finite Fields</h2>
+<div class="lang-vi">
+<p>Trong cryptography, ta làm việc trên $\mathbb{F}_p$:</p>
+</div>
+<div class="lang-en">
+<p>In cryptography, we work over $\mathbb{F}_p$:</p>
+</div>
+<p><div class="math-block">$$y^2 \equiv x^3 + ax + b \pmod{p}$$</div></p>
+<p><strong>Hasse's theorem:</strong></p>
+<p><div class="math-block">$$|E(\mathbb{F}_p)| = p + 1 - t, \quad |t| \leq 2\sqrt{p}$$</div></p>
+<h2>// ECDLP</h2>
+<div class="lang-vi">
+<p>Cho $G$ (generator) và $Q = kG$, tìm $k$ là bài toán <strong>ECDLP</strong>. Thuật toán tốt nhất: $O(\sqrt{n})$.</p>
+</div>
+<div class="lang-en">
+<p>Given $G$ (generator) and $Q = kG$, finding $k$ is the <strong>ECDLP</strong>. Best known: $O(\sqrt{n})$.</p>
+</div>
+<h2>// ECDH Key Exchange</h2>
+<p><div class="math-block">$$\text{Alice: } a \xrightarrow{} A = aG \quad | \quad \text{Bob: } b \xrightarrow{} B = bG$$</div></p>
+<p><div class="math-block">$$\text{Shared secret: } S = aB = bA = abG$$</div></p>
+<h2>// secp256k1 (Bitcoin)</h2>
+<pre><code class="language-text">// secp256k1: y² = x³ + 7 over F_p
+p  = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
+a  = 0
+b  = 7
+n  = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+</code><span class="code-label">text</span></pre>
+<h2>// Rust Implementation</h2>
+<pre><code class="language-rust">use num_bigint::BigUint;
+use num_traits::{One, Zero};
+
+#[derive(Clone, Debug)]
+struct Point {
+    x: Option&lt;BigUint&gt;,
+    y: Option&lt;BigUint&gt;,
+}
+
+struct EllipticCurve {
+    a: BigUint,
+    b: BigUint,
+    p: BigUint,
+}
+
+impl EllipticCurve {
+    /// Scalar multiplication: k * P using double-and-add
+    fn scalar_mul(&amp;self, k: &amp;BigUint, p: &amp;Point) -&gt; Point {
+        let mut result = Point { x: None, y: None };
+        let mut temp = p.clone();
+        let mut n = k.clone();
+
+        while !n.is_zero() {
+            if &amp;n % 2u32 == BigUint::one() {
+                result = self.add(&amp;result, &amp;temp);
+            }
+            temp = self.add(&amp;temp, &amp;temp);
+            n &gt;&gt;= 1;
+        }
+        result
+    }
+}
+</code><span class="code-label">rust</span></pre>
+<h2>// ECC vs RSA</h2>
+<p><div class="math-block">$$\underbrace{256\text{-bit ECC}}_{\text{key size}} \approx \underbrace{3072\text{-bit RSA}}_{\text{key size}} \approx 128\text{-bit security}$$</div></p>
+      </div>
+    </article>
+
+    <section class="comments-section">
+      <h2 class="comments-title">
+        <span class="comment lang-vi">// bình luận (đăng nhập GitHub)</span>
+        <span class="comment lang-en">// comments (login with GitHub)</span>
+      </h2>
+      <script src="https://giscus.app/client.js"
+              data-repo="OWNER/pirumu-blog" data-repo-id="" data-category="Comments" data-category-id=""
+              data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0"
+              data-input-position="top" data-theme="dark_dimmed" data-lang="vi" data-loading="lazy"
+              crossorigin="anonymous" async></script>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 pirumu::blog <span class="lang-vi">— Viết bằng HTML thuần, deploy trên GitHub Pages</span><span class="lang-en">— Pure HTML, deployed on GitHub Pages</span></span>
+        <span class="footer-rust-badge">
+          <svg viewBox="0 0 106 106" aria-hidden="true"><path d="M53 0C23.7 0 0 23.7 0 53s23.7 53 53 53 53-23.7 53-53S82.3 0 53 0zm0 10.6c23.4 0 42.4 19 42.4 42.4S76.4 95.4 53 95.4 10.6 76.4 10.6 53 29.6 10.6 53 10.6zM42.8 31.8v42.4h8.5V56.9h7.4c7.9 0 14.3-6.4 14.3-14.3V46c0-7.9-6.4-14.3-14.3-14.3H42.8zm8.5 8.5h7.4c3.2 0 5.8 2.6 5.8 5.8v-1.8c0 3.2-2.6 5.8-5.8 5.8h-7.4v-9.8z"/></svg>
+          <span class="lang-vi">Viết bởi một Rustacean</span><span class="lang-en">Built by a Rustacean</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

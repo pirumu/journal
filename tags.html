@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>tags — pirumu::blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <a href="index.html" class="site-logo">
+          <span class="logo-mark">{</span> pirumu::blog <span class="logo-mark">}</span>
+        </a>
+        <div class="header-controls">
+          <button class="ctrl-btn" id="lang-toggle" aria-label="Toggle language">EN</button>
+          <button class="ctrl-btn" id="theme-toggle" aria-label="Toggle theme">light</button>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="index.html" class="nav-link"><span class="lang-vi">trang chủ</span><span class="lang-en">home</span></a>
+        <a href="about.html" class="nav-link"><span class="lang-vi">giới thiệu</span><span class="lang-en">about</span></a>
+        <a href="tags.html" class="nav-link"><span class="lang-vi">chủ đề</span><span class="lang-en">tags</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="tags-section">
+      <h1><span class="rust-color">enum</span> Tags</h1>
+
+      <div class="tag-group">
+        <h2 class="tag-group-title">
+          <span class="tag tag-crypto">{crypto}</span>
+          <span class="count">(2)</span>
+        </h2>
+        <ul class="tag-post-list">
+          <li>
+            <time datetime="2026-03-25">2026-03-25</time>
+            <a href="posts/elliptic-curves.html">
+              <span class="lang-vi">Elliptic Curve Cryptography — Từ toán học đến ứng dụng</span>
+              <span class="lang-en">Elliptic Curve Cryptography — From Math to Practice</span>
+            </a>
+          </li>
+          <li>
+            <time datetime="2026-03-20">2026-03-20</time>
+            <a href="posts/zk-proofs-rust.html">
+              <span class="lang-vi">Implement Zero-Knowledge Proofs bằng Rust</span>
+              <span class="lang-en">Implementing Zero-Knowledge Proofs in Rust</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="tag-group">
+        <h2 class="tag-group-title">
+          <span class="tag tag-math">{math}</span>
+          <span class="count">(2)</span>
+        </h2>
+        <ul class="tag-post-list">
+          <li>
+            <time datetime="2026-03-25">2026-03-25</time>
+            <a href="posts/elliptic-curves.html">
+              <span class="lang-vi">Elliptic Curve Cryptography — Từ toán học đến ứng dụng</span>
+              <span class="lang-en">Elliptic Curve Cryptography — From Math to Practice</span>
+            </a>
+          </li>
+          <li>
+            <time datetime="2026-03-15">2026-03-15</time>
+            <a href="posts/modular-arithmetic.html">
+              <span class="lang-vi">Số học modular — Nền tảng của Cryptography</span>
+              <span class="lang-en">Modular Arithmetic — The Foundation of Cryptography</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="tag-group">
+        <h2 class="tag-group-title">
+          <span class="tag tag-rust">{rust}</span>
+          <span class="count">(2)</span>
+        </h2>
+        <ul class="tag-post-list">
+          <li>
+            <time datetime="2026-03-27">2026-03-27</time>
+            <a href="posts/ownership-borrowing.html">
+              <span class="lang-vi">Ownership & Borrowing trong Rust — Hiểu sâu từ gốc</span>
+              <span class="lang-en">Ownership & Borrowing in Rust — A Deep Dive</span>
+            </a>
+          </li>
+          <li>
+            <time datetime="2026-03-20">2026-03-20</time>
+            <a href="posts/zk-proofs-rust.html">
+              <span class="lang-vi">Implement Zero-Knowledge Proofs bằng Rust</span>
+              <span class="lang-en">Implementing Zero-Knowledge Proofs in Rust</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 pirumu::blog <span class="lang-vi">— Viết bằng HTML thuần, deploy trên GitHub Pages</span><span class="lang-en">— Pure HTML, deployed on GitHub Pages</span></span>
+        <span class="footer-rust-badge">
+          <svg viewBox="0 0 106 106" aria-hidden="true"><path d="M53 0C23.7 0 0 23.7 0 53s23.7 53 53 53 53-23.7 53-53S82.3 0 53 0zm0 10.6c23.4 0 42.4 19 42.4 42.4S76.4 95.4 53 95.4 10.6 76.4 10.6 53 29.6 10.6 53 10.6zM42.8 31.8v42.4h8.5V56.9h7.4c7.9 0 14.3-6.4 14.3-14.3V46c0-7.9-6.4-14.3-14.3-14.3H42.8zm8.5 8.5h7.4c3.2 0 5.8 2.6 5.8 5.8v-1.8c0 3.2-2.6 5.8-5.8 5.8h-7.4v-9.8z"/></svg>
+          <span class="lang-vi">Viết bởi một Rustacean</span><span class="lang-en">Built by a Rustacean</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
